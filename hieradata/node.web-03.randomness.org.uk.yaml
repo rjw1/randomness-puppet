@@ -49,6 +49,13 @@ apache_sandbox::writable_paths:
   - "/home/pubology/web/vhosts/pubology.co.uk"
   - "/home/pubology/web/vhosts/dev.pubology.co.uk"
 
+# Each wiki CGI needs about 40MB and holds an apache thread while it runs, so
+# this is what stops a crawler exhausting memory: 50 x 40MB = 2GB of the 4GB.
+# Idle keepalive connections hold a thread too, so don't let them linger.
+apache::mod::worker::maxrequestworkers: 50
+apache::keepalive_timeout: 2
+apache_sandbox::memory_max: "2560M"
+
 letsencrypt::email: "bob@randomness.org.uk"
 letsencrypt::renew_cron_ensure: "present"
 letsencrypt::renew_cron_minute: 0
