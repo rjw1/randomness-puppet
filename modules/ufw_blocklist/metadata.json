@@ -1,0 +1,19 @@
+{
+  "name": "rjw1-ufw_blocklist",
+  "version": "0.1.0",
+  "author": "rjw1",
+  "summary": "Drop all traffic from listed addresses with ufw.",
+  "license": "MIT",
+  "source": "",
+  "dependencies": [],
+  "operatingsystem_support": [
+    {
+      "operatingsystem": "Ubuntu",
+      "operatingsystemrelease": ["*"]
+    },
+    {
+      "operatingsystem": "Debian",
+      "operatingsystemrelease": ["*"]
+    }
+  ]
+}

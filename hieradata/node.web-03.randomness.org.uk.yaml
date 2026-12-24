@@ -10,6 +10,7 @@ classes:
   - apache_sandbox
   - apache_deny_git
   - ufw
+  - ufw_blocklist
 
 base_packages:
   - libexpat1-dev
@@ -71,6 +72,26 @@ ufw::allow:
   https:
     port: "443"
     ip: "any"
+
+ufw_blocklist::addresses:
+  # Tencent cloud, scraping the wikis hard enough to exhaust memory
+  - "43.172.0.0/15"
+  # Google cloud customers, heavy crawling
+  - "35.208.30.205"
+  - "35.208.172.23"
+  # Downloading .git directories and scanning for exploits
+  - "45.148.10.119"
+  - "85.11.167.6"
+  - "185.177.72.205"
+  - "185.218.86.14"
+  - "195.178.110.223"
+  # SQL injection attempts
+  - "185.4.114.241"
+  - "185.194.29.113"
+  - "2a02:20b3:105:38::1"
+  # SSH password guessing
+  - "103.214.74.136"
+  - "193.32.162.228"
 
 automysqlbackup::config:
   "databases":
