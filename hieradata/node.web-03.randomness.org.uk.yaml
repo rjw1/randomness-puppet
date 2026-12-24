@@ -9,6 +9,7 @@ classes:
   - ipv6_watchdog
   - apache_sandbox
   - apache_deny_git
+  - ufw
 
 base_packages:
   - libexpat1-dev
@@ -53,22 +54,23 @@ letsencrypt::renew_cron_minute: 0
 letsencrypt::renew_cron_hour: 6
 letsencrypt::renew_cron_monthday: "1-31/2"
 
-ufw_allow:
-  allow-ssh-from-home-ipv6:
+# SSH is only reachable from home. The ufw class denies all other incoming
+# traffic, so anything public has to be listed here.
+ufw::allow:
+  ssh-from-home:
+    port: "22"
+    from: "81.187.166.218"
+    ip: "any"
+  ssh-from-home-ipv6:
     port: "22"
     from: "2001:8b0:ca94:869f::/64"
-    ip: "2001:41c8:51:945::69/64"
-  allow-ssh-from-shell-01-ipv6:
-    port: "22"
-    from: "2a03:b0c0:1:d0::dc:b001/64"
-    ip: "2001:41c8:51:945::69/64"
-  allow-ssh-from-the-ipv6:
-    port: "22"
-    from: "2001:41c8:10:b1f:c0ff:ee:15:900d/64"
-    ip: "2001:41c8:51:945::69/64"
-  allow-ssh-from-the:
-    port: "22"
-    from: "46.43.34.31"
+    ip: "any"
+  http:
+    port: "80"
+    ip: "any"
+  https:
+    port: "443"
+    ip: "any"
 
 automysqlbackup::config:
   "databases":
