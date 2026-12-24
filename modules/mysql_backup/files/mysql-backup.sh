@@ -70,7 +70,7 @@ backup _grants --system=users || fail "backing up the grants failed"
 if [ -n "$REMOTE" ]; then
   rsync -rt --ignore-existing --chmod=D700,F600 --timeout=300 \
     -e "ssh -i $etc/id_ed25519 -o IdentitiesOnly=yes -o BatchMode=yes -o ConnectTimeout=30 -o StrictHostKeyChecking=yes -o UserKnownHostsFile=$etc/known_hosts" \
-    "$BACKUP_DIR/daily/" "$REMOTE:" ||
+    "$BACKUP_DIR/daily/" "$REMOTE:$REMOTE_DIR" ||
     fail "pushing to $REMOTE failed"
 fi
 

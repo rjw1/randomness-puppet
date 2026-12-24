@@ -1,0 +1,11 @@
+[Unit]
+Description=Back up files with backup2l
+# They share a key, and the other end only allows one push at a time.
+After=mysql-backup.service network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/file-backup
+Nice=19
+IOSchedulingClass=idle

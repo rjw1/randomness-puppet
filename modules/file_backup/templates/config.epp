@@ -1,0 +1,23 @@
+<%- | String $backup_dir, Array[String] $sources, Array[String] $skip, Integer $keep_full, Optional[String] $remote | -%>
+# Managed by puppet. Read by both file-backup and backup2l.
+ROOT_DIR='<%= $backup_dir %>'
+KEEP_FULL=<%= $keep_full %>
+REMOTE='<%= $remote %>'
+
+# The rest is for backup2l. file-backup sets BACKUP_DIR.
+FOR_VERSION=1.6
+VOLNAME=all
+SRCLIST=(<%= $sources.join(' ') %>)
+SKIPCOND=(-type s<% $skip.each |$pattern| { %> -o -path "<%= $pattern %>"<% } %>)
+# file-backup relies on these three to know when a set is full.
+MAX_LEVEL=2
+MAX_PER_LEVEL=8
+MAX_FULL=1
+GENERATIONS=1
+CREATE_CHECK_FILE=1
+PRE_BACKUP() { :; }
+POST_BACKUP() { :; }
+AUTORUN=0
+SIZE_UNITS=""
+TIME_ZONE=UTC
+CREATE_DRIVER=DRIVER_TAR_GZ

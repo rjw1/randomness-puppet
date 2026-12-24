@@ -10,6 +10,7 @@
 # To push, set $remote and $remote_host_key, then put the public key from
 # /etc/mysql-backup/id_ed25519.pub in the remote user's authorized_keys as:
 #   restrict,command="rrsync -wo -no-del <directory>" ssh-ed25519 ...
+# They go in $remote_dir inside that directory, or straight into it if unset.
 # Only the daily dumps are pushed and nothing is ever removed at the other end.
 #
 # Tests: modules/mysql_backup/test/run.sh
@@ -22,6 +23,7 @@ class mysql_backup (
   String[1] $on_calendar = '*-*-* 03:30:00',
   Optional[Pattern[/\A[\w-]+@[\w.-]+\z/]] $remote = undef,
   Optional[Pattern[/\Assh-ed25519 \S+\z/]] $remote_host_key = undef,
+  Optional[Pattern[/\A[\w-]+\z/]] $remote_dir = undef,
 ) {
   if $remote and !$remote_host_key {
     fail('mysql_backup: remote_host_key is needed when remote is set')
@@ -46,6 +48,7 @@ class mysql_backup (
         'keep_weekly'  => $keep_weekly,
         'keep_monthly' => $keep_monthly,
         'remote'       => $remote,
+        'remote_dir'   => $remote_dir,
     }),
   }
 

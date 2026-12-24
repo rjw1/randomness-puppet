@@ -16,6 +16,7 @@ classes:
   - holding_page
   - log_limits
   - mysql_backup
+  - file_backup
 
 base_packages:
   - libexpat1-dev
@@ -123,9 +124,11 @@ ufw_blocklist::addresses:
   - "103.214.74.136"
   - "193.32.162.228"
 
-# Goes to ~backup/web-03/mysql on backup-02, which only lets this key write.
+# These go to ~backup/web-03 on backup-02, which only lets this key write there.
 mysql_backup::remote: "backup@backup-02.hosting.randomness.org.uk"
 mysql_backup::remote_host_key: "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIJZqyWg5/zgp9TBRJobpknkC1QwkFoSHoEs7M5Psz7n8"
+mysql_backup::remote_dir: "mysql"
+file_backup::remote_dir: "files"
 
 apache::vhosts::vhosts:
   "london.randomness.org.uk-80":

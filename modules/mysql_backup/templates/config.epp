@@ -1,4 +1,4 @@
-<%- | String $backup_dir, Array[String] $exclude, Integer $keep_daily, Integer $keep_weekly, Integer $keep_monthly, Optional[String] $remote | -%>
+<%- | String $backup_dir, Array[String] $exclude, Integer $keep_daily, Integer $keep_weekly, Integer $keep_monthly, Optional[String] $remote, Optional[String] $remote_dir | -%>
 # Managed by puppet.
 BACKUP_DIR='<%= $backup_dir %>'
 EXCLUDE='<%= $exclude.join(' ') %>'
@@ -6,3 +6,4 @@ KEEP_DAILY=<%= $keep_daily %>
 KEEP_WEEKLY=<%= $keep_weekly %>
 KEEP_MONTHLY=<%= $keep_monthly %>
 REMOTE='<%= $remote %>'
+REMOTE_DIR='<%= $remote_dir %>'

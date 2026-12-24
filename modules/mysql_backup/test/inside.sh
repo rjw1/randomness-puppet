@@ -31,7 +31,7 @@ mkdir -p /run/sshd /etc/automysqlbackup
 touch /etc/automysqlbackup/databases.conf /etc/cron.daily/databases-automysqlbackup
 /usr/sbin/sshd
 useradd -m -s /bin/bash offsite
-install -d -o offsite /home/offsite/.ssh /home/offsite/mysql
+install -d -o offsite /home/offsite/.ssh /home/offsite/backups
 
 cat > /tmp/test.pp <<PP
 class { 'mysql_backup':
@@ -39,6 +39,7 @@ class { 'mysql_backup':
   keep_weekly     => 2,
   keep_monthly    => 2,
   remote          => 'offsite@localhost',
+  remote_dir      => 'mysql',
   remote_host_key => '$(cut -d' ' -f1,2 /etc/ssh/ssh_host_ed25519_key.pub)',
 }
 PP
@@ -50,7 +51,7 @@ check 'puppet installed the script' test -x /usr/local/sbin/mysql-backup
 check 'puppet made a key' test -f /etc/mysql-backup/id_ed25519
 check 'old cron job removed' test ! -e /etc/cron.daily/databases-automysqlbackup
 check 'old config removed' test ! -e /etc/automysqlbackup
-echo "restrict,command=\"rrsync -wo -no-del /home/offsite/mysql\" $(cat /etc/mysql-backup/id_ed25519.pub)" > /home/offsite/.ssh/authorized_keys
+echo "restrict,command=\"rrsync -wo -no-del /home/offsite/backups\" $(cat /etc/mysql-backup/id_ed25519.pub)" > /home/offsite/.ssh/authorized_keys
 chown offsite /home/offsite/.ssh/authorized_keys
 
 b=/var/backup/mysql
@@ -68,7 +69,7 @@ check 'daily dumps' has $b/daily 3
 check 'system databases are skipped' test ! -e $b/daily/mysql
 check 'first weekly copy' has $b/weekly/one 1
 check 'first monthly copy' has $b/monthly/one 1
-check 'pushed' has /home/offsite/mysql 3
+check 'pushed' has /home/offsite/backups/mysql 3
 check 'dumps are private' test "$(stat -c %a $b/daily/one/one-2026-01-15.sql.gz)" = 600
 check 'grants dumped' bash -c "zcat $b/daily/_grants/*.gz | grep -q 'GRANT SELECT ON .one.'"
 
@@ -83,7 +84,7 @@ check 'keeps 3 daily' has $b/daily/one 3
 check 'keeps the newest daily' test -f $b/daily/one/one-2026-03-01.sql.gz
 check 'keeps 2 weekly' has $b/weekly/one 2
 check 'keeps 2 monthly' has $b/monthly/one 2
-check 'off-site copies are not pruned' has /home/offsite/mysql/one 8
+check 'off-site copies are not pruned' has /home/offsite/backups/mysql/one 8
 
 # A view on a missing table makes mariadb-dump fail part way through.
 mariadb --skip-ssl -e 'CREATE TABLE one.gone (i INT); CREATE VIEW one.broken AS SELECT * FROM one.gone; DROP TABLE one.gone'
@@ -92,16 +93,16 @@ check 'a failed dump leaves nothing behind' test ! -e $b/daily/one/one-2026-03-0
 check 'a failed dump prunes nothing' has $b/daily/one 3
 check 'no partial files' test -z "$(find $b -name '*.partial')"
 check 'other databases still dumped' test -f $b/daily/two-b/two-b-2026-03-02.sql.gz
-check 'other databases still pushed' test -f /home/offsite/mysql/two-b/two-b-2026-03-02.sql.gz
+check 'other databases still pushed' test -f /home/offsite/backups/mysql/two-b/two-b-2026-03-02.sql.gz
 mariadb --skip-ssl -e 'DROP VIEW one.broken'
 
 push_deleting() {
   mkdir -p /tmp/empty
-  rsync -r --delete -e 'ssh -i /etc/mysql-backup/id_ed25519 -o UserKnownHostsFile=/etc/mysql-backup/known_hosts' /tmp/empty/ offsite@localhost: >/dev/null 2>&1
+  rsync -r --delete -e 'ssh -i /etc/mysql-backup/id_ed25519 -o UserKnownHostsFile=/etc/mysql-backup/known_hosts' /tmp/empty/ offsite@localhost:mysql >/dev/null 2>&1
 }
 refused() { ! "$@"; }
 check 'the key cannot delete' refused push_deleting
-check 'off-site copies survive a delete' test -f /home/offsite/mysql/one/one-2026-01-15.sql.gz
+check 'off-site copies survive a delete' test -f /home/offsite/backups/mysql/one/one-2026-01-15.sql.gz
 
 rm /home/offsite/.ssh/authorized_keys
 check 'a failed push fails the run' fails_on 2026-03-03
