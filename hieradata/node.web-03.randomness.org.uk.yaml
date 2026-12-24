@@ -83,6 +83,11 @@ ufw::allow:
     port: "443"
     ip: "any"
 
+# The combined format plus whether the page came from the cache ("-" if the
+# cache was skipped). %{literal("%")} stops hiera expanding apache's variables.
+apache::log_formats:
+  wiki: '%a %l %u %t \"%r\" %>s %b \"%{literal("%")}{Referer}i\" \"%{literal("%")}{User-Agent}i\" \"%{literal("%")}{cache-status}e\"'
+
 # Home skips the crawler challenge and the page cache on the wikis.
 wiki_guard::bypass_addresses:
   - "81.187.166.218"
@@ -146,6 +151,7 @@ apache::vhosts::vhosts:
     docroot: "/home/rgl/web/vhosts/london.randomness.org.uk"
     manage_docroot: false
     port: 443
+    access_log_format: "wiki"
     ssl: true
     override: ["All"]
     custom_fragment: |
@@ -553,6 +559,7 @@ apache::vhosts::vhosts:
     docroot: "/home/cgc/web/vhosts/croydon.randomness.org.uk"
     manage_docroot: false
     port: 443
+    access_log_format: "wiki"
     ssl: true
     override: ["All"]
     custom_fragment: |
@@ -659,6 +666,7 @@ apache::vhosts::vhosts:
     docroot: "/home/lc/web/vhosts/london-crafts.org"
     manage_docroot: false
     port: 443
+    access_log_format: "wiki"
     ssl: true
     override: ["All"]
     custom_fragment: |
