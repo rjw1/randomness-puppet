@@ -11,6 +11,7 @@ classes:
   - apache_deny_git
   - ufw
   - ufw_blocklist
+  - network_blocklist
 
 base_packages:
   - libexpat1-dev
@@ -79,6 +80,11 @@ ufw::allow:
   https:
     port: "443"
     ip: "any"
+
+# All of Tencent's cloud (AS132203). It scrapes the wikis from thousands of
+# addresses, moving to new ranges when some are blocked.
+network_blocklist::lists:
+  - "tencent"
 
 ufw_blocklist::addresses:
   # Tencent cloud, scraping the wikis hard enough to exhaust memory

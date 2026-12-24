@@ -1,0 +1,31 @@
+<%- | Array[String] $v4, Array[String] $v6 | -%>
+# Managed by puppet (network_blocklist).
+# Declaring the table first means the delete works on a first load too, and
+# the whole file is applied atomically.
+table inet network_blocklist
+delete table inet network_blocklist
+
+table inet network_blocklist {
+	set v4 {
+		type ipv4_addr
+		flags interval
+<% unless $v4.empty { -%>
+		elements = { <%= $v4.join(', ') %> }
+<% } -%>
+	}
+
+	set v6 {
+		type ipv6_addr
+		flags interval
+<% unless $v6.empty { -%>
+		elements = { <%= $v6.join(', ') %> }
+<% } -%>
+	}
+
+	chain input {
+		type filter hook input priority filter - 10; policy accept;
+		ct state established,related accept
+		ip saddr @v4 counter drop
+		ip6 saddr @v6 counter drop
+	}
+}

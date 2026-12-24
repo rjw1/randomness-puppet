@@ -1,0 +1,17 @@
+# Managed by puppet (network_blocklist).
+[Unit]
+Description=Drop traffic from blocked networks
+DefaultDependencies=no
+Before=network-pre.target shutdown.target
+Wants=network-pre.target
+Conflicts=shutdown.target
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/sbin/nft -f /etc/network-blocklist.nft
+ExecReload=/usr/sbin/nft -f /etc/network-blocklist.nft
+ExecStop=/usr/sbin/nft delete table inet network_blocklist
+
+[Install]
+WantedBy=sysinit.target

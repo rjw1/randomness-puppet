@@ -1,0 +1,19 @@
+{
+  "name": "rjw1-network_blocklist",
+  "version": "0.1.0",
+  "author": "rjw1",
+  "summary": "Drop incoming traffic from whole networks with nftables.",
+  "license": "MIT",
+  "source": "",
+  "dependencies": [],
+  "operatingsystem_support": [
+    {
+      "operatingsystem": "Ubuntu",
+      "operatingsystemrelease": ["*"]
+    },
+    {
+      "operatingsystem": "Debian",
+      "operatingsystemrelease": ["*"]
+    }
+  ]
+}
