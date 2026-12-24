@@ -1,0 +1,19 @@
+{
+  "name": "rjw1-apache_sandbox",
+  "version": "0.1.0",
+  "author": "rjw1",
+  "summary": "Allow apache2 to write to specific paths under its systemd sandbox.",
+  "license": "MIT",
+  "source": "",
+  "dependencies": [],
+  "operatingsystem_support": [
+    {
+      "operatingsystem": "Ubuntu",
+      "operatingsystemrelease": ["*"]
+    },
+    {
+      "operatingsystem": "Debian",
+      "operatingsystemrelease": ["*"]
+    }
+  ]
+}

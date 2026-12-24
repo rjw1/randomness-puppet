@@ -7,6 +7,7 @@ classes:
   - apache::mod::headers
   - apache::vhosts
   - ipv6_watchdog
+  - apache_sandbox
 
 base_packages:
   - libexpat1-dev
@@ -35,6 +36,15 @@ accounts::user_list:
   lrc:
     comment: "london road croydon"
     home_mode: "0755"
+
+apache_sandbox::writable_paths:
+  - "/home/rgl/web/vhosts/london.randomness.org.uk/indexes"
+  - "/home/rgl/web/vhosts/dev.london.randomness.org.uk/indexes"
+  - "/home/cgc/web/vhosts/croydon.randomness.org.uk/indexes"
+  - "/home/cgc/web/vhosts/dev.croydon.randomness.org.uk/lucy-indexes"
+  - "/home/lc/web/vhosts/london-crafts.org/indexes"
+  - "/home/pubology/web/vhosts/pubology.co.uk"
+  - "/home/pubology/web/vhosts/dev.pubology.co.uk"
 
 letsencrypt::email: "bob@randomness.org.uk"
 letsencrypt::renew_cron_ensure: "present"

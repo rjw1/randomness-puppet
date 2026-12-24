@@ -1,0 +1,6 @@
+<%- | Array[String] $writable_paths | -%>
+# Managed by puppet (apache_sandbox).
+[Service]
+<% $writable_paths.each |$path| { -%>
+ReadWritePaths=-<%= $path %>
+<% } -%>
