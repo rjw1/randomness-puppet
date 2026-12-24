@@ -1,0 +1,22 @@
+<%- | Array[String] $bypass_addresses | -%>
+# Managed by puppet (holding_page).
+
+<Directory "/usr/local/share/holding-page">
+  Require all granted
+</Directory>
+
+ErrorDocument 503 /holding.html
+
+RewriteEngine On
+# Addresses need a condition each: a leading ! negates the whole expression.
+RewriteCond %{DOCUMENT_ROOT}/holding.enable -f
+RewriteCond %{REQUEST_URI} !=/holding.html
+<%- $bypass_addresses.each |$address| { -%>
+RewriteCond expr "! -R '<%= $address %>'"
+<%- } -%>
+RewriteRule ^ - [R=503,L]
+
+# Sites without a page of their own get the default one.
+RewriteCond %{DOCUMENT_ROOT}/holding.enable -f
+RewriteCond %{DOCUMENT_ROOT}/holding.html !-f
+RewriteRule ^/holding\.html$ /usr/local/share/holding-page/holding.html [L]

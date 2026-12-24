@@ -13,6 +13,7 @@ classes:
   - ufw_blocklist
   - network_blocklist
   - wiki_guard
+  - holding_page
   - log_limits
 
 base_packages:
@@ -93,6 +94,9 @@ wiki_guard::bypass_addresses:
   - "81.187.166.218"
   - "2001:8b0:ca94:869f::/64"
 
+# Home still sees a site while its maintenance page is on.
+holding_page::bypass_addresses: "%{alias('wiki_guard::bypass_addresses')}"
+
 # All of Tencent's cloud (AS132203). It scrapes the wikis from thousands of
 # addresses, moving to new ranges when some are blocked.
 network_blocklist::lists:
@@ -160,7 +164,7 @@ apache::vhosts::vhosts:
       DirectoryIndex wiki.cgi
       UserDir disabled
       SetOutputFilter DEFLATE
-      ErrorDocument 503 /holding.html
+      Include /etc/apache2/holding-page.conf
 
       # Rewrite /goodbeerguide
       Redirect /goodbeerguide http://london.randomness.org.uk/wiki.cgi?Category_Good_Beer_Guide
@@ -263,7 +267,7 @@ apache::vhosts::vhosts:
       DirectoryIndex index.html
       UserDir disabled
       SetOutputFilter DEFLATE
-      ErrorDocument 503 /holding.html
+      Include /etc/apache2/holding-page.conf
 
       # SSL cert files
       SSLCertificateFile      /etc/letsencrypt/live/pubology.co.uk/cert.pem
@@ -317,7 +321,7 @@ apache::vhosts::vhosts:
       DirectoryIndex index.html
       UserDir disabled
       SetOutputFilter DEFLATE
-      ErrorDocument 503 /holding.html
+      Include /etc/apache2/holding-page.conf
 
       # SSL cert files (dev.pubology.co.uk is a SAN on the pubology.co.uk cert)
       SSLCertificateFile      /etc/letsencrypt/live/pubology.co.uk/cert.pem
@@ -379,7 +383,7 @@ apache::vhosts::vhosts:
       DirectoryIndex map.html
       UserDir disabled
       SetOutputFilter DEFLATE
-      ErrorDocument 503 /holding.html
+      Include /etc/apache2/holding-page.conf
 
       # SSL cert files
       SSLCertificateFile      /etc/letsencrypt/live/pubology.co.uk/cert.pem
@@ -439,7 +443,7 @@ apache::vhosts::vhosts:
       DirectoryIndex index.html
       UserDir disabled
       SetOutputFilter DEFLATE
-      ErrorDocument 503 /holding.html
+      Include /etc/apache2/holding-page.conf
       RewriteEngine On
 
       # SSL cert files
@@ -502,7 +506,7 @@ apache::vhosts::vhosts:
       DirectoryIndex index.html
       UserDir disabled
       SetOutputFilter DEFLATE
-      ErrorDocument 503 /holding.html
+      Include /etc/apache2/holding-page.conf
       RewriteEngine On
 
       # SSL cert files
@@ -568,7 +572,7 @@ apache::vhosts::vhosts:
       DirectoryIndex wiki.cgi index.html
       UserDir disabled
       SetOutputFilter DEFLATE
-      ErrorDocument 503 /holding.html
+      Include /etc/apache2/holding-page.conf
 
       # Rewrite /goodbeerguide
       Redirect /goodbeerguide http://croydon.randomness.org.uk/wiki.cgi?Category_Good_Beer_Guide
@@ -675,7 +679,7 @@ apache::vhosts::vhosts:
       DirectoryIndex index.cgi wiki.cgi index.html
       UserDir disabled
       SetOutputFilter DEFLATE
-      ErrorDocument 503 /holding.html
+      Include /etc/apache2/holding-page.conf
 
       # Rewrite /goodbeerguide
       Redirect /goodbeerguide http://london-crafts.org/wiki.cgi?Category_Good_Beer_Guide
@@ -784,7 +788,7 @@ apache::vhosts::vhosts:
       DirectoryIndex index.html
       UserDir disabled
       SetOutputFilter DEFLATE
-      ErrorDocument 503 /holding.html
+      Include /etc/apache2/holding-page.conf
 
       # SSL cert files
       SSLCertificateFile      /etc/letsencrypt/live/pubology.co.uk/cert.pem

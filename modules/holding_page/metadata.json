@@ -1,0 +1,19 @@
+{
+  "name": "rjw1-holding_page",
+  "version": "0.1.0",
+  "author": "rjw1",
+  "summary": "Switch a site to a maintenance page by creating a file.",
+  "license": "MIT",
+  "source": "",
+  "dependencies": [],
+  "operatingsystem_support": [
+    {
+      "operatingsystem": "Ubuntu",
+      "operatingsystemrelease": ["*"]
+    },
+    {
+      "operatingsystem": "Debian",
+      "operatingsystemrelease": ["*"]
+    }
+  ]
+}
