@@ -15,6 +15,7 @@ classes:
   - wiki_guard
   - holding_page
   - log_limits
+  - mysql_backup
 
 base_packages:
   - libexpat1-dev
@@ -122,15 +123,10 @@ ufw_blocklist::addresses:
   - "103.214.74.136"
   - "193.32.162.228"
 
-automysqlbackup::config:
-  "databases":
-    mysql_dump_use_separate_dirs: "yes"
-    db_exclude:
-      - mysql
-      - information_schema
-      - performance_schema
-      - test
-    postbackup: "/usr/local/sbin/mysqlpostbackup.sh"
+# Goes to ~backup/web-03/mysql on backup-02, which only lets this key write.
+mysql_backup::remote: "backup@backup-02.hosting.randomness.org.uk"
+mysql_backup::remote_host_key: "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIJZqyWg5/zgp9TBRJobpknkC1QwkFoSHoEs7M5Psz7n8"
+
 apache::vhosts::vhosts:
   "london.randomness.org.uk-80":
     servername: "london.randomness.org.uk"

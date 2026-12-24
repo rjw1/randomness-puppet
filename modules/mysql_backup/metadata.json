@@ -1,0 +1,19 @@
+{
+  "name": "rjw1-mysql_backup",
+  "version": "0.1.0",
+  "author": "rjw1",
+  "summary": "Nightly MariaDB dumps with rotation and an off-site copy.",
+  "license": "MIT",
+  "source": "",
+  "dependencies": [],
+  "operatingsystem_support": [
+    {
+      "operatingsystem": "Ubuntu",
+      "operatingsystemrelease": ["*"]
+    },
+    {
+      "operatingsystem": "Debian",
+      "operatingsystemrelease": ["*"]
+    }
+  ]
+}

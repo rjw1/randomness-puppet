@@ -1,0 +1,10 @@
+[Unit]
+Description=Dump the MariaDB databases
+After=mariadb.service network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/mysql-backup
+Nice=19
+IOSchedulingClass=idle
