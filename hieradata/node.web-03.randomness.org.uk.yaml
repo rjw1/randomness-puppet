@@ -169,6 +169,9 @@ apache::vhosts::vhosts:
       # HSTS (6 months)
       Header always set Strict-Transport-Security "max-age=15768000"
 
+      # Crawler challenge and page cache
+      Include /etc/apache2/wiki-guard.conf
+
     directories:
       - path: "/edit/"
         provider: "location"
@@ -572,6 +575,9 @@ apache::vhosts::vhosts:
 
       # HSTS (6 months)
       Header always set Strict-Transport-Security "max-age=15768001"
+
+      # Crawler challenge and page cache
+      Include /etc/apache2/wiki-guard.conf
 
     directories:
       - path: "/edit/"
