@@ -12,6 +12,7 @@ classes:
   - ufw
   - ufw_blocklist
   - network_blocklist
+  - wiki_guard
 
 base_packages:
   - libexpat1-dev
@@ -80,6 +81,11 @@ ufw::allow:
   https:
     port: "443"
     ip: "any"
+
+# Home skips the crawler challenge and the page cache on the wikis.
+wiki_guard::bypass_addresses:
+  - "81.187.166.218"
+  - "2001:8b0:ca94:869f::/64"
 
 # All of Tencent's cloud (AS132203). It scrapes the wikis from thousands of
 # addresses, moving to new ranges when some are blocked.
@@ -669,6 +675,9 @@ apache::vhosts::vhosts:
 
       # HSTS (6 months)
       Header always set Strict-Transport-Security "max-age=15768001"
+
+      # Crawler challenge and page cache
+      Include /etc/apache2/wiki-guard.conf
 
     directories:
       - path: "/edit/"
