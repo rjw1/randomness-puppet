@@ -59,7 +59,7 @@ ufw_allow:
 
 base_packages:
   - iftop
-  - dstat
+  - pcp
   - gpg
   - ack
   - htop
