@@ -48,14 +48,8 @@ ufw_allow:
   allow-ssh-from-gertie:
     port: '22'
     from: '89.16.172.72'
-  allow-ssh-from-shell-01:
-    port: '22'
-    from: '46.101.54.97'
   allow-http:
     port: '80'
-  allow-http-ipv6:
-    port: '80'
-    ip: '2001:41c8:51:945::69/64'
 
 base_packages:
   - iftop
