@@ -38,7 +38,9 @@ case "$QUERY_STRING" in
   Dies) kill -9 $$ ;;
   Setc) echo "Set-Cookie: a=b" ;;
   Missing) echo "Status: 404 Not Found" ;;
+  Oops) echo "Status: 500 Internal Server Error" ;;
 esac
+echo "X-Seen-Cookie: [$HTTP_COOKIE]"
 printf 'Content-Type: text/html\n\nrun %s\n' "$(wc -l < /tmp/runs)"
 [ "$QUERY_STRING" = Big ] && head -c 2000000 /dev/urandom | base64
 exit 0
@@ -176,6 +178,36 @@ check 404 1 '/wiki.cgi?Missing'
 check 404 1 '/wiki.cgi?Missing'
 check 500 1 '/wiki.cgi?Dies'
 check 500 1 '/wiki.cgi?Dies'
+check 500 1 '/wiki.cgi?Oops'
+body '^run ' "the wiki's own error page"
+check 500 1 '/wiki.cgi?Oops'
+
+# Cookies the wiki does not use, such as analytics, must not split the cache.
+page='/wiki.cgi?Shared'
+check 200 1 "$page" -H 'Cookie: _ga=1'
+header '^x-seen-cookie: \[\]' "$page"
+check 200 0 "$page" -H 'Cookie: _ga=2'
+check 200 0 "$page" -H 'Cookie: _ga=3; wiki_history=1'
+check 200 0 "$page"
+page='/wiki.cgi?id=Shared;version=2'
+check 200 1 "$page" -H 'Cookie: _ga=1; wiki_history=1'
+check 200 0 "$page" -H 'Cookie: wiki_history=1; _ga=2'
+# A preferences cookie whose name is encoded must not reach a cached page.
+check 200 1 '/wiki.cgi?Encoded' -H 'Cookie: Wiki_userpref%73=x'
+header '^x-seen-cookie: \[\]' 'encoded preferences cookie'
+# Pages that are not cached still get all their cookies.
+check 200 1 '/wiki.cgi?action=rc' -H 'Cookie: a=b; Wiki_last_rc_visit=x'
+header '^x-seen-cookie: \[a=b; Wiki_last_rc_visit=x\]' 'action=rc'
+check 200 1 '/edit/wiki.cgi?Foo' "${editor[@]}" -H 'Cookie: Wiki_userprefs=x'
+header '^x-seen-cookie: \[Wiki_userprefs=x\]' '/edit/'
+
+# Forms are never cached, even when the URL looks like history.
+for page in '/wiki.cgi?action=edit;id=A;version=1' '/wiki.cgi?id=A&version=1&action=delete' '/wiki.cgi?action=moderate;id=A;version=1' '/wiki.cgi?%61ction=edit;id=A;version=1' '/wiki.cgi?action=index;action=edit'; do
+  check 200 1 "$page" "${passed_challenge[@]}"
+  check 200 1 "$page" "${passed_challenge[@]}"
+done
+check 200 1 '/wiki.cgi?action=display;id=A;version=9' "${passed_challenge[@]}"
+check 200 0 '/wiki.cgi?action=display;id=A;version=9' "${passed_challenge[@]}"
 
 for script in /edit/wiki.cgi //edit/wiki.cgi /%65dit/wiki.cgi; do
   check 401 0 "$script?Foo"

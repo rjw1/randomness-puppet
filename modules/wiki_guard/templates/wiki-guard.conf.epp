@@ -1,6 +1,7 @@
 <%- | String $not_bypassed | -%>
 <%- $expensive = '(^|[;&])((diff)?version=|action=(list_all_versions|show_backlinks))' -%>
 <%- $cheap = '^([^=]*|id=[^;&=]*|action=(index|catindex|locindex)([;&].*)?)$' -%>
+<%- $form = '(^|[;&])action=(?!(display|list_all_versions|show_backlinks|index|catindex|locindex)([;&]|$))|%[4-7]' -%>
 # Managed by puppet (wiki_guard).
 
 Alias "/.wiki-challenge.html" "/usr/local/share/wiki-guard/challenge.html"
@@ -39,10 +40,15 @@ CacheEnable disk /
 </Location>
 
 # CacheEnable is not allowed in <If>. A request marked no-store is neither
-# served from the cache nor saved to it.
-<If "! ( %{REQUEST_METHOD} =~ /^(GET|HEAD)$/ && %{REQUEST_URI} =~ m#^/(wiki\.cgi|index\.cgi)?$# && ( %{QUERY_STRING} =~ /<%= $cheap %>/ || %{QUERY_STRING} =~ /<%= $expensive %>/i ) && %{HTTP_COOKIE} !~ /(^|; *)(wiki_fresh|[^=;]*_userprefs)=/<%= $not_bypassed %> )">
+# served from the cache nor saved to it. $form keeps edit and moderation forms
+# out even if the URL looks like history, or has encoded letters to hide that.
+<If "! ( %{REQUEST_METHOD} =~ /^(GET|HEAD)$/ && %{REQUEST_URI} =~ m#^/(wiki\.cgi|index\.cgi)?$# && ( %{QUERY_STRING} =~ /<%= $cheap %>/ || %{QUERY_STRING} =~ /<%= $expensive %>/i ) && %{QUERY_STRING} !~ /<%= $form %>/i && %{HTTP_COOKIE} !~ /(^|; *)(wiki_fresh|[^=;]*_userprefs)=/<%= $not_bypassed %> )">
   RequestHeader set Cache-Control "no-store"
 </If>
 <Else>
+  # The cache keeps a copy per Cookie header, so drop the cookies that do not
+  # matter here. Otherwise analytics would give every visitor their own copy.
+  RequestHeader unset Cookie "expr=%{QUERY_STRING} !~ /<%= $expensive %>/i"
+  RequestHeader set Cookie "wiki_history=1" "expr=%{QUERY_STRING} =~ /<%= $expensive %>/i"
   Header set Cache-Control "public, s-maxage=21600, max-age=0" "expr=%{REQUEST_STATUS} == 200 && -z resp('Set-Cookie')"
 </Else>
