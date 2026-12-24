@@ -1,0 +1,19 @@
+{
+  "name": "rjw1-wiki_guard",
+  "version": "0.1.0",
+  "author": "rjw1",
+  "summary": "Challenge crawlers on expensive wiki pages and cache the rest.",
+  "license": "MIT",
+  "source": "",
+  "dependencies": [],
+  "operatingsystem_support": [
+    {
+      "operatingsystem": "Ubuntu",
+      "operatingsystemrelease": ["*"]
+    },
+    {
+      "operatingsystem": "Debian",
+      "operatingsystemrelease": ["*"]
+    }
+  ]
+}

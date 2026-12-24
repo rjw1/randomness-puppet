@@ -1,0 +1,48 @@
+<%- | String $not_bypassed | -%>
+<%- $expensive = '(^|[;&])((diff)?version=|action=(list_all_versions|show_backlinks))' -%>
+<%- $cheap = '^([^=]*|id=[^;&=]*|action=(index|catindex|locindex)([;&].*)?)$' -%>
+# Managed by puppet (wiki_guard).
+
+Alias "/.wiki-challenge.html" "/usr/local/share/wiki-guard/challenge.html"
+<Directory "/usr/local/share/wiki-guard">
+  Require all granted
+  # These have to be here: headers set where the request is refused are lost
+  # when apache switches to the error page.
+  Header always set Cache-Control "no-store"
+  Header always set X-Robots-Tag "noindex"
+</Directory>
+
+# Keep one cached copy of a page, not one per browser's Accept-Encoding.
+RequestHeader edit Accept-Encoding "^.*gzip.*$" "gzip" early
+
+# The button on the challenge page posts to the page it replaced.
+RewriteEngine On
+RewriteCond %{REQUEST_METHOD} =POST
+RewriteCond %{REQUEST_URI} !^/+edit(/|$)
+RewriteCond %{QUERY_STRING} <%= $expensive %> [NC]
+RewriteRule ^ https://%{SERVER_NAME}%{REQUEST_URI} [CO=wiki_history:1:%{SERVER_NAME}:43200:/:secure:httponly:Lax,R=303,L]
+
+<If "%{QUERY_STRING} =~ /<%= $expensive %>/i && %{REQUEST_URI} !~ m#^/+edit(/|$)# && %{HTTP_COOKIE} !~ /(^|; *)wiki_history=1(;|$)/<%= $not_bypassed %>">
+  Require all denied
+  ErrorDocument 403 /.wiki-challenge.html
+</If>
+
+# Anyone who has just saved something skips the cache, so they see their edit.
+# The challenge button is a POST too, but is not a save.
+Header always add Set-Cookie "wiki_fresh=1; Max-Age=21600; Path=/; Secure; HttpOnly; SameSite=Lax" "expr=%{REQUEST_METHOD} == 'POST' && ( %{REQUEST_URI} =~ m#^/+edit(/|$)# || %{QUERY_STRING} !~ /<%= $expensive %>/i )"
+
+# With the quick handler on, cached pages would be served before the challenge.
+CacheQuickHandler off
+CacheEnable disk /
+<Location /edit>
+  CacheDisable on
+</Location>
+
+# CacheEnable is not allowed in <If>. A request marked no-store is neither
+# served from the cache nor saved to it.
+<If "! ( %{REQUEST_METHOD} =~ /^(GET|HEAD)$/ && %{REQUEST_URI} =~ m#^/(wiki\.cgi|index\.cgi)?$# && ( %{QUERY_STRING} =~ /<%= $cheap %>/ || %{QUERY_STRING} =~ /<%= $expensive %>/i ) && %{HTTP_COOKIE} !~ /(^|; *)(wiki_fresh|[^=;]*_userprefs)=/<%= $not_bypassed %> )">
+  RequestHeader set Cache-Control "no-store"
+</If>
+<Else>
+  Header set Cache-Control "public, s-maxage=21600, max-age=0" "expr=%{REQUEST_STATUS} == 200 && -z resp('Set-Cookie')"
+</Else>
