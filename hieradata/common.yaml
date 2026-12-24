@@ -41,16 +41,6 @@ ssh::server_options:
   AllowUsers: 'bob kake'
   X11Forwarding: 'no'
 
-ufw_allow:
-  allow-ssh-from-home:
-    port: '22'
-    from: '81.187.166.218'
-  allow-ssh-from-gertie:
-    port: '22'
-    from: '89.16.172.72'
-  allow-http:
-    port: '80'
-
 base_packages:
   - iftop
   - pcp
