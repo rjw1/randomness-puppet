@@ -4,6 +4,10 @@
 # which is remembered for 30 days. Those, normal pages and indexes are cached
 # for 6 hours. Edit installs under /edit are never challenged or cached.
 #
+# URLs with a path after the script name, such as /wiki.cgi/scripts/wiki.cgi?A,
+# are redirected to the real page, or get a 404 if they do not end in a wiki
+# script.
+#
 # This only installs the config. Switch it on for a wiki by ending its SSL
 # vhost's custom_fragment with: Include /etc/apache2/wiki-guard.conf
 #

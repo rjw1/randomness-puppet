@@ -218,6 +218,30 @@ for script in /edit/wiki.cgi //edit/wiki.cgi /%65dit/wiki.cgi; do
   check 200 1 "$script?id=A;version=2" "${editor[@]}"
 done
 
+# Paths after the script name go to the page they were meant for, or nowhere.
+redirects() { # <path> <wanted location path>
+  check 301 0 "$1"
+  local location
+  location=$(sed -nE 's/^[Ll]ocation: ([^\r]*)\r?$/\1/p' /tmp/headers)
+  [ "$location" = "https://127.0.0.1:8080$2" ] || [ "$location" = "https://127.0.0.1$2" ]
+  result $? "$1 redirected to '$location', wanted $2"
+}
+redirects '/wiki.cgi/wiki.cgi?Foo' '/wiki.cgi?Foo'
+redirects '//wiki.cgi/wiki.cgi?Foo' '/wiki.cgi?Foo'
+redirects '/wiki.cgi/?Foo' '/wiki.cgi?Foo'
+redirects '/wiki.cgi/scripts/wiki.cgi' '/wiki.cgi'
+redirects '/wiki.cgi/scripts/%3C/span%3Ehttp://wiki.cgi?A%27s,_X%2C' '/wiki.cgi?A%27s,_X%2C'
+redirects '/wiki.cgi/http%3C/span%3E:/%3Cbr%20/wiki.cgi?id=A;version=2' '/wiki.cgi?id=A;version=2'
+redirects '/index.cgi/scripts/wiki.cgi?Foo' '/index.cgi?Foo'
+check 301 0 '/wiki.cgi/wiki.cgi?Foo' -I
+for page in '/wiki.cgi/scripts/page-name-suggestions.cgi?page=A' /wiki.cgi/scripts/%3Ca '/wiki.cgi/notwiki.cgi?Foo'; do
+  check 404 0 "$page"
+done
+# A POST could be somebody's edit, so it still reaches the wiki.
+check 200 1 '/wiki.cgi/wiki.cgi' -d Save=1
+check 401 0 '/edit/wiki.cgi/wiki.cgi?Foo'
+check 200 1 '/edit/wiki.cgi/wiki.cgi?Foo' "${editor[@]}"
+
 for save in /wiki.cgi /edit/wiki.cgi '/edit/wiki.cgi?id=A;version=2'; do
   check 200 1 "$save" "${editor[@]}" -d Save=1
   header '^set-cookie: wiki_fresh=1; max-age=21600; path=/; secure; httponly; samesite=lax' "$save POST"

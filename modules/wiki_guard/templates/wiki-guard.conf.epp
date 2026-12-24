@@ -16,8 +16,16 @@ Alias "/.wiki-challenge.html" "/usr/local/share/wiki-guard/challenge.html"
 # Keep one cached copy of a page, not one per browser's Accept-Encoding.
 RequestHeader edit Accept-Encoding "^.*gzip.*$" "gzip" early
 
-# The button on the challenge page posts to the page it replaced.
 RewriteEngine On
+
+# The wiki ignores anything after the script name, and its relative links then
+# lead crawlers to ever more such URLs. Send them to the real page.
+RewriteCond %{REQUEST_METHOD} ^(GET|HEAD)$
+RewriteRule ^/+(wiki|index)\.cgi/(.*/)?((wiki|index)\.cgi)?$ https://%{SERVER_NAME}/$1.cgi [R=301,L]
+RewriteCond %{REQUEST_METHOD} ^(GET|HEAD)$
+RewriteRule ^/+(wiki|index)\.cgi/ - [R=404,L]
+
+# The button on the challenge page posts to the page it replaced.
 RewriteCond %{REQUEST_METHOD} =POST
 RewriteCond %{REQUEST_URI} !^/+edit(/|$)
 RewriteCond %{QUERY_STRING} <%= $expensive %> [NC]
