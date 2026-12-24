@@ -9,6 +9,8 @@ gem 'puppet'
 gem 'facter'
 gem 'hiera'
 gem 'deep_merge'
+# Needed by puppet, but no longer bundled with ruby as of 3.3.
+gem 'racc'
 
 # Dependency management.
 gem 'librarian-puppet'

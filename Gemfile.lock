@@ -78,6 +78,7 @@ GEM
       puppet-syntax (~> 4.1, >= 4.1.1)
       rspec-github (~> 2.0)
       rspec-puppet (~> 5.0)
+    racc (1.8.1)
     rake (13.2.1)
     rspec (3.13.0)
       rspec-core (~> 3.13.0)
@@ -117,6 +118,7 @@ DEPENDENCIES
   puppet-lint
   puppet-syntax
   puppetlabs_spec_helper
+  racc
   rake
   rspec-puppet
 
