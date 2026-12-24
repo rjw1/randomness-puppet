@@ -13,6 +13,9 @@ sudo apt-get install bundler -y -qq
 sudo apt-get install ruby-dev -y -qq
 sudo apt-get install build-essential -y -qq
 
+# need libffi-dev to build the fiddle gem, which openvox depends on.
+sudo apt-get install libffi-dev -y -qq
+
 # need to install git so that librarian-puppet can install modules via git.
 sudo apt-get install git -y -qq
 

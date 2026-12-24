@@ -4,13 +4,8 @@ source 'https://rubygems.org'
 # Travis will remove Gemfile.lock before installing deps. As such, it is
 # advisable to pin major versions in this Gemfile.
 
-# Puppet core.
-gem 'puppet'
-gem 'facter'
-gem 'hiera'
-gem 'deep_merge'
-# Needed by puppet, but no longer bundled with ruby as of 3.3.
-gem 'racc'
+# OpenVox core. Provides the puppet command, and needs ruby 3.2 or newer.
+gem 'openvox', '~> 9.5'
 
 # Dependency management.
 gem 'librarian-puppet'
@@ -20,6 +15,5 @@ gem 'rake'
 gem 'puppet-syntax'
 gem 'puppet-lint'
 gem 'rspec-puppet'
-gem 'puppetlabs_spec_helper'
 
 gem "archive-tar-minitar", "~> 0.8"
