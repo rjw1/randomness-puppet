@@ -1,0 +1,19 @@
+{
+  "name": "rjw1-apache_deny_git",
+  "version": "0.1.0",
+  "author": "rjw1",
+  "summary": "Return 404 for .git paths on every apache vhost.",
+  "license": "MIT",
+  "source": "",
+  "dependencies": [],
+  "operatingsystem_support": [
+    {
+      "operatingsystem": "Ubuntu",
+      "operatingsystemrelease": ["*"]
+    },
+    {
+      "operatingsystem": "Debian",
+      "operatingsystemrelease": ["*"]
+    }
+  ]
+}

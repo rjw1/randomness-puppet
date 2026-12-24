@@ -8,6 +8,7 @@ classes:
   - apache::vhosts
   - ipv6_watchdog
   - apache_sandbox
+  - apache_deny_git
 
 base_packages:
   - libexpat1-dev
