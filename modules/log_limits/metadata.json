@@ -1,0 +1,19 @@
+{
+  "name": "rjw1-log_limits",
+  "version": "0.1.0",
+  "author": "rjw1",
+  "summary": "Stop syslog and the systemd journal filling the disk.",
+  "license": "MIT",
+  "source": "",
+  "dependencies": [],
+  "operatingsystem_support": [
+    {
+      "operatingsystem": "Ubuntu",
+      "operatingsystemrelease": ["*"]
+    },
+    {
+      "operatingsystem": "Debian",
+      "operatingsystemrelease": ["*"]
+    }
+  ]
+}

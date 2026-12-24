@@ -13,6 +13,7 @@ classes:
   - ufw_blocklist
   - network_blocklist
   - wiki_guard
+  - log_limits
 
 base_packages:
   - libexpat1-dev
