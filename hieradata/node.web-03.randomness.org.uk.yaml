@@ -62,6 +62,13 @@ apache::mod::worker::maxrequestworkers: 50
 apache::keepalive_timeout: 2
 apache_sandbox::memory_max: "2560M"
 
+# Clients that connect and go quiet hold a thread each. Apache has no
+# handshake limit by default, so without one they last the full Timeout.
+apache::mod::reqtimeout::timeouts:
+  - "handshake=5-10,minrate=500"
+  - "header=5-20,minrate=500"
+  - "body=10,minrate=500"
+
 letsencrypt::email: "bob@randomness.org.uk"
 letsencrypt::renew_cron_ensure: "present"
 letsencrypt::renew_cron_minute: 0
